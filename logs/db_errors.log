@@ -1,0 +1,8 @@
+[2026-03-04 13:36:04] DB connection failed: SQLSTATE[HY000] [1049] Unknown database 'group2'
+[2026-03-04 13:36:10] DB connection failed: SQLSTATE[HY000] [1049] Unknown database 'group2'
+[2026-03-04 13:48:27] users-api query failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2026-03-04 13:48:32] users-api query failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2026-03-04 13:48:34] users-api query failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2026-03-04 13:48:46] users-api query failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2026-03-04 13:48:52] users-api query failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2026-03-04 13:49:12] Password rehash failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'where clause'
