@@ -1,114 +1,103 @@
-/*
-  Converted to jQuery:
-  - document.getElementById('id')         -> $('#id')
-  - element.addEventListener('event', fn) -> $(selector).on('event', fn)
-  - el.textContent                        -> $(el).text()
-  - el.classList.add/remove               -> $(el).addClass()/removeClass()
-  - input.value                           -> $(input).val()
-
-  Inline comments below show specific vanilla -> jQuery conversions.
-*/
-
-$(function() {
-    // Selections (Vanilla: document.getElementById('loginForm') -> jQuery: $('#loginForm'))
+$(function () {
     const $loginForm = $('#loginForm');
     const $username = $('#username');
     const $password = $('#password');
     const $usernameError = $('#usernameError');
     const $passwordError = $('#passwordError');
-    const $successMessage = $('#successMessage');
-    const $createAccountLink = $('#createAccountLink');
+    const $alertMessage = $('#alertMessage');
+    const $loginBtn = $('#loginBtn');
 
-    // Clear error messages when user starts typing
-    // Vanilla: usernameInput.addEventListener('input', ...) -> jQuery: $username.on('input', ...)
-    $username.on('input', function() {
-        $usernameError.text('');
-        $usernameError.removeClass('show');
+    // Toggle password visibility
+    $('.toggle-password').on('click', function () {
+        const $input = $(this).siblings('input');
+        const $icon = $(this).find('i');
+        if ($input.attr('type') === 'password') {
+            $input.attr('type', 'text');
+            $icon.removeClass('fa-eye').addClass('fa-eye-slash');
+        } else {
+            $input.attr('type', 'password');
+            $icon.removeClass('fa-eye-slash').addClass('fa-eye');
+        }
+    });
+
+    // Clear errors on input
+    $username.on('input', function () {
+        $usernameError.text('').removeClass('show');
+        $(this).removeClass('error');
+    });
+    $password.on('input', function () {
+        $passwordError.text('').removeClass('show');
         $(this).removeClass('error');
     });
 
-    $password.on('input', function() {
-        $passwordError.text('');
-        $passwordError.removeClass('show');
-        $(this).removeClass('error');
-    });
-
-    // Form validation and submission
-    // Vanilla: loginForm.addEventListener('submit', ...) -> jQuery: $loginForm.on('submit', ...)
-    $loginForm.on('submit', function(e) {
+    $loginForm.on('submit', function (e) {
         e.preventDefault();
 
-        // Reset error messages
-        $usernameError.text('');
-        $usernameError.removeClass('show');
-        $passwordError.text('');
-        $passwordError.removeClass('show');
-        $successMessage.removeClass('show');
+        // Reset
+        $usernameError.text('').removeClass('show');
+        $passwordError.text('').removeClass('show');
+        $alertMessage.removeClass('show alert-success alert-error alert-info');
         $username.removeClass('error');
         $password.removeClass('error');
 
-        // Validate username
         const username = $username.val().trim();
-        if (username === '') {
-            $usernameError.text('Username is required');
-            $usernameError.addClass('show');
-            $username.addClass('error');
-            return;
-        }
-
-        if (username.length < 3) {
-            $usernameError.text('Username must be at least 3 characters');
-            $usernameError.addClass('show');
-            $username.addClass('error');
-            return;
-        }
-
-        // Validate password
         const password = $password.val();
+
+        // Validate
+        if (username === '') {
+            $usernameError.text('Username is required').addClass('show');
+            $username.addClass('error');
+            return;
+        }
+        if (username.length < 3) {
+            $usernameError.text('Username must be at least 3 characters').addClass('show');
+            $username.addClass('error');
+            return;
+        }
         if (password === '') {
-            $passwordError.text('Password is required');
-            $passwordError.addClass('show');
+            $passwordError.text('Password is required').addClass('show');
             $password.addClass('error');
             return;
         }
-
         if (password.length < 6) {
-            $passwordError.text('Password must be at least 6 characters');
-            $passwordError.addClass('show');
+            $passwordError.text('Password must be at least 6 characters').addClass('show');
             $password.addClass('error');
             return;
         }
 
-        // Send credentials to the backend via AJAX
+        // Disable button
+        $loginBtn.prop('disabled', true);
+        $loginBtn.find('.btn-text').hide();
+        $loginBtn.find('.btn-loader').show();
+
         $.ajax({
             url: 'API/users-api.php',
             method: 'POST',
             dataType: 'json',
-            data: {
-                username: username,
-                password: password
+            data: { username: username, password: password },
+            success: function (res) {
+                if (res.success) {
+                    $alertMessage.text('Login successful! Redirecting...').removeClass('alert-error').addClass('show alert-success');
+                    setTimeout(function () {
+                        window.location.href = 'dashboard.php';
+                    }, 800);
+                } else {
+                    $alertMessage.text(res.message || 'Login failed').removeClass('alert-success').addClass('show alert-error');
+                    if (res.field) {
+                        $('#' + res.field).addClass('error');
+                        $('#' + res.field + 'Error').text(res.message).addClass('show');
+                    }
+                    $loginBtn.prop('disabled', false);
+                    $loginBtn.find('.btn-text').show();
+                    $loginBtn.find('.btn-loader').hide();
+                }
             },
-            beforeSend: function() {
-                $successMessage.text('Signing in...');
-                $successMessage.addClass('show');
-            },
-            success: function(res) {
-                console.log("Success!", res);
-            },
-            error: function(error) {
-                console.log("Failed!", error);
-                $successMessage.removeClass('show');
-                $passwordError.text('Server error. Please try again later.').addClass('show');
+            error: function () {
+                $alertMessage.text('Server error. Please try again.').removeClass('alert-success').addClass('show alert-error');
+                $loginBtn.prop('disabled', false);
+                $loginBtn.find('.btn-text').show();
+                $loginBtn.find('.btn-loader').hide();
             }
         });
-    });
-
-    // Handle "Create an account" link
-    // Vanilla: createAccountLink.addEventListener('click', ...) -> jQuery: $createAccountLink.on('click', ...)
-    $createAccountLink.on('click', function(e) {
-        e.preventDefault();
-        alert('Redirecting to account creation page...');
-        // You can redirect to a registration page
-        // window.location.href = 'register.php';
     });
 });

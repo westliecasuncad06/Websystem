@@ -1,4 +1,5 @@
 <?php
+session_start();
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../CONFIG/connection.php';
 
@@ -67,6 +68,8 @@ try {
 	}
 
 	if ($isVerified) {
+		$_SESSION['user_id'] = $user['id'];
+		$_SESSION['username'] = $user['username'];
 		echo json_encode(['success' => true, 'username' => $user['username'], 'id' => $user['id']]);
 		exit;
 	} else {
